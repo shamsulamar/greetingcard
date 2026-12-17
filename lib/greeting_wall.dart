@@ -81,7 +81,9 @@ Future<({String sha, List<Map<String, String>> notes})> _readNotesFile({
 
 Future<List<PublicNote>> todaysPublicNotes() async {
   final day = malaysiaTodayKey();
-  final document = await _readNotesFile(token: _writeToken);
+  // Read without the write token: notes.json is public, and an expired or
+  // revoked token must not take the whole wall down.
+  final document = await _readNotesFile();
   final notes = document.notes
       .where((note) => note['d'] == day)
       .map((note) => PublicNote(text: note['t']!, day: note['d']!))
